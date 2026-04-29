@@ -63,7 +63,7 @@ Reports use the following logic when ordering grouped incident data:
         - `Include Shift`
         - `Include Equipment`
         - `Include SOP`
-- **Line**: A dropdown that allows the user to filter incidents by line.<sup><span title="If the user selects incompatible filters, such as equipment that does not belong to a selected line, no incidents will match the criteria.">[^1]</span></sup>
+- **Line**: A dropdown that allows the user to filter incidents by line.[^1]
     - **Default Setting**: All
     - **Selections**
         - `All`
@@ -77,7 +77,7 @@ Reports use the following logic when ordering grouped incident data:
         - `1st Shift`
         - `2nd Shift`
         - `3rd Shift`
-- **Equipment**: A dropdown that allows the user to filter incidents by equipment.<sup><span title="If the user selects incompatible filters, such as equipment that does not belong to a selected line, no incidents will match the criteria.">[^1]</span></sup>
+- **Equipment**: A dropdown that allows the user to filter incidents by equipment.[^1]
     - **Default Setting**: All
     - **Selections**
         - <details>
@@ -101,7 +101,7 @@ Reports use the following logic when ordering grouped incident data:
               </ul>
 
             </details>
-- **SOP**: A dropdown that allows the user to filter incidents by SOP.
+- **SOP**: A dropdown that allows the user to filter incidents by SOP.[^1]
     - **Default Setting**: All
     - **Selections**
         - <details>

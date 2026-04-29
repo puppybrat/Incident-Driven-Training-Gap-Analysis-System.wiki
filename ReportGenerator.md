@@ -6,7 +6,7 @@
 
 ### `ReportGenerator()`
 #### Purpose
-This is a parameterless constructor that initializes a new instance of the `ReportGenerator` class. It creates stores references to the data persistence layer, which are used to access the database, retrieve incident data, and retrieve reference data.
+This is a parameterless constructor that initializes a new instance of the `ReportGenerator` class. It creates and stores references to the data persistence layer, which are used to access the database, retrieve incident data, and retrieve reference data.
 
 #### Logic
 - Creates a new `DatabaseManager`.
