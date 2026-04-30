@@ -63,7 +63,7 @@ Reports use the following logic when ordering grouped incident data:
         - `Include Shift`
         - `Include Equipment`
         - `Include SOP`
-- **Line**: A dropdown that allows the user to filter incidents by line.<sup><a href="#note1">1</a></sup>
+- **Line**: A dropdown that allows the user to filter incidents by line.<sup>[1](#note1)</sup>
     - **Default Setting**: All
     - **Selections**
         - `All`
@@ -77,7 +77,7 @@ Reports use the following logic when ordering grouped incident data:
         - `1st Shift`
         - `2nd Shift`
         - `3rd Shift`
-- **Equipment**: A dropdown that allows the user to filter incidents by equipment.<sup><a href="#note2">1</a></sup>
+- **Equipment**: A dropdown that allows the user to filter incidents by equipment.<sup>[1](#note1)</sup>
     - **Default Setting**: All
     - **Selections**
         - <details>
@@ -101,7 +101,7 @@ Reports use the following logic when ordering grouped incident data:
               </ul>
 
             </details>
-- **SOP**: A dropdown that allows the user to filter incidents by SOP.<sup><a href="#note3">1</a></sup>
+- **SOP**: A dropdown that allows the user to filter incidents by SOP.<sup>[1](#note1)</sup>
     - **Default Setting**: All
     - **Selections**
         - <details>
@@ -149,4 +149,4 @@ Reports use the following logic when ordering grouped incident data:
         - `Table`: Displays the report in a table format with columns for each included field and a column for incident count.
         - `Graph`: Displays the report as a bar graph with bars representing the incident count for each group. The x-axis represents the groups based on the selected grouping type, and the y-axis represents the incident count.
 
-<p id="note1"><sup>1</sup>: If the user selects incompatible filters, such as equipment that does not belong to a selected line, no incidents will match the criteria. In current implementation, there are no safeguards to prevent incompatible selections, but this is an area for potential improvement in future versions. It was decided to leave this as-is for now so user selections can be made freely in any order without restricting other selections.
+<a name="note1"><sup>`1`</sup></a>: If the user selects incompatible filters, such as equipment that does not belong to a selected line, no incidents will match the criteria. In current implementation, there are no safeguards to prevent incompatible selections, but this is an area for potential improvement in future versions. It was decided to leave this as-is for now so user selections can be made freely in any order without restricting other selections.
