@@ -17,9 +17,9 @@ This is a parameterless constructor that initializes a new instance of the `Repo
 These dependencies are necessary for generating reports. The `ReportGenerator` relies on these components to handle data access and retrieval, allowing it to focus on the logic of report generation without needing to manage database connections or queries directly.
 
 #### Resources
-- Constructors (C# programming guide)[^1]
-- Implementing the Repository and Unit of Work Patterns in an ASP.NET MVC Application (9 of 10)[^2]
-- Object and collection initializers (C# programming guide)[^3]
+- Constructors (C# programming guide)<sup>[1](#note1)</sup>
+- Implementing the Repository and Unit of Work Patterns in an ASP.NET MVC Application (9 of 10)<sup>[2](#note2)</sup>
+- Object and collection initializers (C# programming guide)<sup>[3](#note3)</sup>
 
 ### `ReportGenerator(DatabaseManager databaseManager)`
 #### Purpose
@@ -35,7 +35,7 @@ This constructor accepts a `DatabaseManager` as a parameter, allowing for depend
 This allows for the test unit to have control over the database interactions, allowing for more effective testing of the `ReportGenerator` logic without relying on a real database.
 
 #### Resources
-- .NET dependency injection [^4]
+- .NET dependency injection <sup>[4](#note4)</sup>
 
 ### `ReportResult GenerateReport(ReportRequest reportRequest)`
 ### `List<Incident> ApplyFilters(ReportRequest reportRequest)`
@@ -45,7 +45,7 @@ This allows for the test unit to have control over the database interactions, al
 ### `string BuildGroupValue(string line, string shift, string equipment, string sop, string groupingType)`
 ### `string GetPrimaryGroupSortValue(ReportRow row, string groupingType)`
 
-[^1]: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/constructors
-[^2]: https://learn.microsoft.com/en-us/aspnet/mvc/overview/older-versions/getting-started-with-ef-5-using-mvc-4/implementing-the-repository-and-unit-of-work-patterns-in-an-asp-net-mvc-application
-[^3]: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/object-and-collection-initializers
-[^4]: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/overview
+<a name="note1"><sup>`1`</sup></a>: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/constructors
+<a name="note2"><sup>`2`</sup></a>: https://learn.microsoft.com/en-us/aspnet/mvc/overview/older-versions/getting-started-with-ef-5-using-mvc-4/implementing-the-repository-and-unit-of-work-patterns-in-an-asp-net-mvc-application
+<a name="note3"><sup>`3`</sup></a>: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/object-and-collection-initializers
+<a name="note4"><sup>`4`</sup></a>: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/overview
