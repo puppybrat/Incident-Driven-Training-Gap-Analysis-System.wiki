@@ -1,6 +1,17 @@
 # Application Layer - ReportGenerator.cs
 
 ## Overview
+`ReportGenerator.cs` represents report generation-related logic in the application layer. It receives a `ReportRequest` object containing the user's report selections, retrieves incident and reference data through the data persistence layer, and builds the final report result for display or export.
+
+It performs this function by doing the following:
+
+- Generates reports by applying filters to incidents, building grouped report rows, and evaluating incident counts against rule thresholds.
+- Applies filters based on the report request.
+- Builds rows based on the selected preset when a preset is available, or standard grouped report logic when no preset-specific behavior is needed.
+- Retrieves reference data so IDs from incidents can be translated into readable line, shift, equipment, and SOP names.
+- Builds groups based on the selected included fields.
+- Builds the group display value based on the selected grouping type.
+- Sorts rows based on the primary group value, incident count, flagged status, and remaining report fields.
 
 ## Methods
 
