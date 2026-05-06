@@ -15,7 +15,7 @@ Incidents require the following fields:
 
 ## User Flow
 1. The user accesses the incident creation interface by clicking on the `Create Incident` button.
-2. The UI switches to the Create Incident panel and presents several options in the form of dropdowns, radio buttons, and date time selectors.
+2. The UI switches to the Create Incident panel and presents the incident fields using radio buttons, a date/time selector, and an SOP dropdown.
 3. After the user makes their selections, they can click the `Create` button or the `Clear` button.
 4. The `Create` button saves the incident with their selected parameters in the database.
 5. The `Clear` button resets all the selections back to their default state.

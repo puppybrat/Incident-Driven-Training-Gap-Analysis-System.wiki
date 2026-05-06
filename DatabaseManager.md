@@ -13,7 +13,7 @@ It performs this function by doing the following:
 
 ### `DatabaseManager()`
 #### Purpose
-This is a parameterless constructor that initializes a new instance of the `DatabaseManager` class. It supports normal application use by allowing other parts of the program to create a `DatabaseManager` and reuse the existing connection string for each operation.
+This is a parameterless constructor that initializes a new instance of the `DatabaseManager` class. It supports normal application use by allowing other parts of the program to create a `DatabaseManager` and use the default connection string for each operation.
 
 #### Logic
 - Sets the existing `_databaseConnectionString` to `Data Source=training_gap_analysis.db`.
@@ -25,7 +25,7 @@ This is a parameterless constructor that initializes a new instance of the `Data
 
 ### `DatabaseManager(string databasePath)`
 #### Purpose
-This constructor initializes a new instance of the `DatabaseManager` class and accepts a `string databasePath)` parameter for when the program needs to point to a database file other than the default.
+This constructor initializes a new instance of the `DatabaseManager` class and accepts a `string databasePath` parameter for when the program needs to point to a database file other than the default.
 
 #### Logic
 - Sets the existing `_databaseConnectionString` to `Data Source={databasePath}`.
@@ -34,6 +34,10 @@ This allows for the test unit to have control over the database interactions, al
 
 #### Resources
 - String interpolation using `$`<sup>[4](#note4)</sup>
+
+### `string ConnectionString`
+#### Purpose
+Returns the database connection string being used by the `DatabaseManager`. This is useful for testing and debugging purposes to verify that the correct connection string is being used.
 
 ### `SqliteConnection OpenConnection()`
 #### Purpose
@@ -98,7 +102,7 @@ This method also sets up relationships between tables and enforces referential i
 		- `sopId` (integer, foreign key referencing `SOP(sopId)`)
 	- Creates a `string` named `createRuleConfigTable` to contain the SQL command for the `RuleConfig` table with the following properties:
 		- `CREATE TABLE IF NOT EXISTS RuleConfig`
-		- `ruleConfigId` (primary key, auto-incrementing integer, restricted to one record only)
+		- `ruleConfigId` (primary key, restricted to one record only)
 		- `thresholdValue` (real, not null)
 		- `groupingType` (text, not null)
 		- `timeWindow` (text, not null)
@@ -126,7 +130,7 @@ This method executes a series of database operations within a transaction, ensur
 	- Executes the provided `transactionOperations` delegate, passing in the active `connection` and `transaction`.
 	- Commits the transaction.
 	- Returns `true`.
-- The `catch` block catches any exceptions, rolls back the transaction if it is active, and returns `false` if an exception occurs.
+- The `catch` block catches any exceptions and returns `false` if an exception occurs. If the transaction does not reach `Commit()`, it will automatically roll back when disposed.
 
 #### Resources
 - Action<T1,T2> Delegate<sup>[11](#note11)</sup>

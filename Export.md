@@ -16,5 +16,5 @@ A report must be generated to enable report exporting, as the export will be bas
 3. The user can select between `Incident data` and `Report data` to choose what they want to export. `Incident data` exports all the incidents in the database, while `Report data` exports the data from the current generated report.
 4. The user can click the `Browse` button to open a file explorer and select the location and name for their CSV file.
 5. After selecting the location and name, they can click the `Export` button or the `Cancel` button.
-6. The `Export` button attempts to export the dataset to the selected CSV file. A message is displayed indicating whether the export was successful or if there were any errors.
+6. The `Export` button attempts to export the selected data to the selected CSV file. A message is displayed indicating whether the export was successful or if there were any errors.
 7. The `Cancel` button closes the dialogue box without exporting any data.

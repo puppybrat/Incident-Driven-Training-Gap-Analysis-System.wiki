@@ -15,7 +15,7 @@ It performs this function by doing the following:
 
 ### `IncidentRepository()`
 #### Purpose
-This is a parameterless constructor that initializes a new instance of the `IncidentRepository` class. It supports normal application use by allowing other parts of the program to create an `IncidentRepository` and reuse the existing `DatabaseManager` for each operation.
+This is a parameterless constructor that initializes a new instance of the `IncidentRepository` class. It supports normal application use by creating a new `DatabaseManager` that the repository instance can reuse for database operations.
 
 #### Logic
 - Creates a new `DatabaseManager`.
@@ -26,9 +26,9 @@ This is a parameterless constructor that initializes a new instance of the `Inci
 - Implementing the Repository and Unit of Work Patterns in an ASP.NET MVC Application (9 of 10)<sup>[2](#note2)</sup>
 - Object and collection initializers (C# programming guide)<sup>[3](#note3)</sup>
 
-### `IncidentRepository(DatabaseMAnager databaseManager)`
+### `IncidentRepository(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Accepts an existing `DatabaseManager` as a parameter.
@@ -84,7 +84,7 @@ This method is used when the program needs to add multiple incidents to the data
 		- Calls `AddIncidentParameters(command, incident)` to add the parameters for the command.
 		- Calls `ExecuteNonQuery()` on `command` to execute the insert operation and assigns it to `rowsAffected`.
 		- If `rowsAffected` is not equal to 1, it throws an `InvalidOperationException` to trigger a transaction rollback.
-- If all inserts succeed, returns `true`. If any insert fails, the transaction is rolled back and `false` is returned.
+- If all inserts succeed, the transaction completes and returns `true`. If any insert fails, an exception is thrown inside the transaction operation and `false` is returned.
 
 #### Resources
 - Lambda expressions and anonymous functions<sup>[12](#note12)</sup>
@@ -110,7 +110,7 @@ This method is used when the program needs to display a list of incidents that m
 		- `AND (@equipmentId IS NULL OR i.equipmentId = @equipmentId)`
 		- `AND ((@requireMissingSop = 1 AND i.sopId IS NULL) OR (@requireMissingSop = 0 AND (@sopId IS NULL OR i.sopId = @sopId)))`
 		- `AND (@startDate IS NULL OR i.occurredAt >= @startDate)`
-		- `AND (@endDate IS NULL OR i.occurredAt <= @endDate)`
+		- `AND (@endDate IS NULL OR i.occurredAt < @endDate)`
 		- `ORDER BY i.occurredAt`
 	- Creates a new `SqliteCommand` named `command` with `sql` and `connection`.
 	- Calls `AddFilterParameters(command, filterSet)` to add the parameters for the command.
@@ -128,7 +128,7 @@ This method is used when the program needs to display a list of incidents that m
 
 ### `void AddIncidentParameters(SqliteCommand command, Incident incident)`
 #### Purpose
-This method accepts a `SqliteCommand command` and an `Incident incident` as parameters and adds the necessary parameters to the command for inserting or updating an incident in the database. It does not return a value.
+This helper method accepts a `SqliteCommand command` and an `Incident incident` as parameters and adds the necessary parameters to the command for inserting an incident. It does not return a value.
 
 This method is used internally by the `InsertIncident` and `InsertIncidents` methods to ensure that the correct parameters are added to the SQL command when inserting incidents into the database.
 
@@ -145,7 +145,7 @@ This method is used internally by the `InsertIncident` and `InsertIncidents` met
 
 ### `void AddFilterParameters(SqliteCommand command, FilterSet filterSet)`
 #### Purpose
-This method accepts a `SqliteCommand command` and a `FilterSet filterSet` as parameters and adds the necessary parameters to the command for filtering incidents in the database. It does not return a value.
+This helper method accepts a `SqliteCommand command` and a `FilterSet filterSet` as parameters and adds the necessary parameters to the command for filtering incidents in the database. It does not return a value.
 
 This method is used internally by the `GetIncidents` method to ensure that the correct parameters are added to the SQL command when retrieving incidents from the database based on the specified filters.
 
@@ -157,14 +157,14 @@ This method is used internally by the `GetIncidents` method to ensure that the c
 	- `@sopId` with `filterSet.SopId`, checking for `null` and using `DBNull.Value` if it is `null`.
 	- `@requireMissingSop` with `filterSet.RequireMissingSop`, checking if it is `true` and using `1` if it is `true` or `0` if it is `false`.
 	- `@startDate` with `filterSet.StartDate` and `ToString("yyyy-MM-dd HH:mm:ss")` to format the date and time for SQLite, checking for `null` and using `DBNull.Value` if it is `null`.
-	- `@endDate` with `filterSet.EndDate` and `ToString("yyyy-MM-dd HH:mm:ss")` to format the date and time for SQLite, checking for `null` and using `DBNull.Value` if it is `null`.
+	- `@endDate` with `filterSet.EndDate.Value.Date.AddDays(1)` so the selected end date is included in results and `ToString("yyyy-MM-dd HH:mm:ss")` to format the date and time for SQLite, checking for `null` and using `DBNull.Value` if it is `null`.
 
 #### Resources
 Uses resources already covered in previous methods.
 
 ### `Incident MapIncident(SqliteDataReader reader)`
 #### Purpose
-This method accepts a `SqliteDataReader reader` as a parameter and maps the current row from the reader to an `Incident` object. It returns the mapped `Incident` object.
+This helper method accepts a `SqliteDataReader reader` as a parameter and maps the current row from the reader to an `Incident` object. It returns the mapped `Incident` object.
 
 This method is used internally by the `GetIncidents` method to convert the data retrieved from the database into `Incident` objects that can be used in the application.
 

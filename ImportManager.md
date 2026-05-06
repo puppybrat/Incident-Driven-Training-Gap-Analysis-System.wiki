@@ -22,8 +22,6 @@ This is a parameterless constructor that initializes a new instance of the `Impo
 - Creates a `ReferenceDataRepository`.
 - Stores those objects in private fields for later use.
 
-These dependencies are necessary for importing data. The `ImportManager` relies on these components to handle data access and retrieval, allowing it to focus on the logic of data import without needing to manage database connections or queries directly.
-
 #### Resources
 - Constructors (C# programming guide)<sup>[1](#note1)</sup>
 - Implementing the Repository and Unit of Work Patterns in an ASP.NET MVC Application (9 of 10)<sup>[2](#note2)</sup>
@@ -31,7 +29,7 @@ These dependencies are necessary for importing data. The `ImportManager` relies 
 
 ### `ImportManager(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Accepts an existing `DatabaseManager` as a parameter.
@@ -88,7 +86,7 @@ This process stays high-level and orchestrates the various steps involved in imp
 #### Purpose
 This helper method accepts a `string filePath` as a parameter, representing the path to the CSV file to be imported. It returns a `bool` indicating success or failure.
 
-This method  validates that the provided file path points to a file with a `.csv` extension, ensuring that the import process only attempts to parse files in the expected format.
+This method validates that the provided file path points to a file with a `.csv` extension, ensuring that the import process only attempts to parse files in the expected format.
 
 #### Logic
 - Calls `IsNullOrWhiteSpace(filePath)` to check if the file path is null, empty, or contains only whitespace. If true, it returns `false`.
@@ -105,7 +103,7 @@ This method  validates that the provided file path points to a file with a `.csv
 
 ### `List<string[]> ParseRows(string filePath)`
 #### Purpose
-This method accepts a `string filePath` as a parameter, representing the path to the CSV file to be imported. It returns a `List<string[]>`, where each `string[]` represents a row of data from the CSV file.
+This helper method accepts a `string filePath` as a parameter, representing the path to the CSV file to be imported. It returns a `List<string[]>`, where each `string[]` represents a row of data from the CSV file.
 
 This method reads the CSV file line by line, parses each line into an array of strings (representing individual cell values), and collects these arrays into a list for further processing.
 
@@ -113,7 +111,7 @@ This method reads the CSV file line by line, parses each line into an array of s
 - Creates a `List<string[]>` named `rows` to store the parsed rows.
 - Starts a `foreach` loop to read each line of the file at `filePath` using `File.ReadLines(filePath)`:
 	- Calls `IsNullOrWhiteSpace(line)` to check if the line is blank. If true, it skips the current line with `continue`.
-	- Calls `ParseCsvLine(line)` to parse the line into a `string[]` and stores it in `string[] rows`.
+	- Calls `ParseCsvLine(line)` to parse the line into values, converts those values into a `string[]`, and adds it to `rows`.
 - Returns `rows`.
 
 #### Resources
@@ -121,7 +119,7 @@ This method reads the CSV file line by line, parses each line into an array of s
 
 ### `Incident? ProcessRow(string[] rowData)`
 #### Purpose
-This method accepts a `string[] rowData` as a parameter, representing the individual cell values of a CSV row. It returns an `Incident` object if the row data is valid, or `null` if the row data is invalid.
+This helper method accepts a `string[] rowData` as a parameter, representing the individual cell values of a CSV row. It returns an `Incident` object if the row data is valid, or `null` if the row data is invalid.
 
 This method performs validation on the individual row data, checking for required fields, correct data formats, and valid reference data values.
 
@@ -148,16 +146,16 @@ This method performs validation on the individual row data, checking for require
 	- Checks if `shiftId` is less than or equal to 0.
 - If false, it sets `_lastRowError` to indicate that the shift ID must be a valid positive integer and returns `null`.
 - Creates a nullable integer named `sopId`.
-- Ges the fourth column value with `rowData[3].Trim()` and stores it in `string sopValue`.
-- Checks if `sopValue` is not null or whitespace with `IsNullOrWhiteSpace(sopValue)`. If false, it leaves `sopId` as null. If true, it attempts to parse `sopValue` as an integer:
+- Gets the fourth column value with `rowData[3].Trim()` and stores it in `string sopValue`.
+- Checks if `sopValue` is not null or whitespace with `IsNullOrWhiteSpace(sopValue)`. If true, it leaves `sopId` as null. If false, it attempts to parse `sopValue` as an integer:
 	- Calls `TryParse` to validate the SOP ID field in `sopValue`. It uses the following:
 		- `sopValue` is the value to parse.
 		- `out int parsedSopId` is the output variable that will hold the parsed integer if successful.
 		- Checks if `parsedSopId` is less than or equal to 0.
 	- If false, it sets `_lastRowError` to indicate that the SOP ID must be blank or a valid positive integer if provided and returns `null`.
 - Assigns `parsedSopId` to `sopId`.
-- Checks if the `equipmentId` exists in the reference data with `_referenceDataRepository.Equipment.Any(e => e.Id == equipmentId)`. If false, it sets `_lastRowError` to indicate that the equipment ID does not exist in reference data and returns `null`.
-- Checks if the `shiftId` exists in the reference data with `_referenceDataRepository.Shifts.Any(s => s.Id == shiftId)`. If false, it sets `_lastRowError` to indicate that the shift ID does not exist in reference data and returns `null`.
+- Checks if the `equipmentId` exists in the reference data with `_referenceDataSet.Equipment.Any(e => e.Id == equipmentId)`. If false, it sets `_lastRowError` to indicate that the equipment ID does not exist in reference data and returns `null`.
+- Checks if the `shiftId` exists in the reference data with `_referenceDataSet.Shifts.Any(s => s.Id == shiftId)`. If false, it sets `_lastRowError` to indicate that the shift ID does not exist in reference data and returns `null`.
 - If `sopId` has a value, it creates a value named `matchingSop` of type `Domain.SOP?` to accept an SOP object or `null`.
 - If `matchingSop` equals `null`, it sets `_lastRowError` to indicate that the SOP ID does not exist in reference data and returns `null`.
 - Checks if `matchingSop` has a `EquipmentId` that does not match the provided `equipmentId`. If true, it sets `_lastRowError` to indicate that the SOP ID is not valid for the provided equipment and returns `null`.
@@ -179,12 +177,12 @@ This method performs validation on the individual row data, checking for require
 
 ### `bool InsertValidatedRecords(List<Incident> incidentCollection)`
 #### Purpose
-This method accepts a `List<Incident> incidentCollection` as a parameter, representing a collection of validated `Incident` objects to be inserted into the database. It returns a `bool` indicating whether the insertion was successful.
+This helper method accepts a `List<Incident> incidentCollection` as a parameter, representing a collection of validated `Incident` objects to be inserted into the database. It returns a `bool` indicating whether the insertion was successful.
 
 This method centralizes the logic for inserting a collection of validated incidents into the database, allowing the `ImportCsv` method to simply call this method to perform the insertion without needing to manage database interactions directly.
 
 #### Logic
-- Begins a `try` block to attempt the insertion of the validated incidents. It checks if `incidentCollection` is null or equal to 0. If true, it returns `false`. It returns the list to the repository for insertion with `_incidentRepository.InsertIncidents(incidentCollection)`.
+- Begins a `try` block to attempt the insertion of the validated incidents. It checks if `incidentCollection` is null or equal to 0. If true, it returns `false`. It passes the list to the repository for insertion with `_incidentRepository.InsertIncidents(incidentCollection)`.
 - The `catch` block catches any exceptions that occur during the insertion process. If an exception occurs, it returns `false` to indicate that the insertion failed.
 
 #### Resources
@@ -192,7 +190,7 @@ Uses resources already covered in previous methods.
 
 ### `bool IsSupportedHeader(string[] headerRow)`
 #### Purpose
-This method accepts a `string[] headerRow` as a parameter, representing the individual cell values of the header row. It returns a `bool` indicating whether the header is supported.
+This helper method accepts a `string[] headerRow` as a parameter, representing the individual cell values of the header row. It returns a `bool` indicating whether the header is supported.
 
 This method checks if the provided header row matches the expected format for the CSV file. This ensures that the import process can correctly map the columns to the appropriate fields in the `Incident` object.
 
@@ -209,7 +207,7 @@ Uses resources already covered in previous methods.
 
 ### `bool IsBlankRow(string[] rowData)`
 #### Purpose
-This method accepts a `string[] rowData` as a parameter, representing the individual cell values of a row in the CSV file. It returns a `bool` indicating whether the row is blank.
+This helper method accepts a `string[] rowData` as a parameter, representing the individual cell values of a row in the CSV file. It returns a `bool` indicating whether the row is blank.
 
 This method checks if all values in the provided row data are null, empty, or contain only whitespace. This allows the import process to skip blank rows without attempting to process them as valid data.
 
@@ -222,7 +220,7 @@ This method checks if all values in the provided row data are null, empty, or co
 
 ### `List<string> ParseCsvLine(string line)`
 #### Purpose
-This method accepts a `string line` as a parameter, representing a single line of text from the CSV file. It returns a `List<string>` containing the individual cell values parsed from the line.
+This helper method accepts a `string line` as a parameter, representing a single line of text from the CSV file. It returns a `List<string>` containing the individual cell values parsed from the line.
 
 This method takes a single line of CSV text and parses it into individual cell values, accounting for potential complexities such as quoted values that may contain commas.
 

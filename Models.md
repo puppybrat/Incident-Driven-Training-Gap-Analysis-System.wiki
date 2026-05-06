@@ -3,17 +3,6 @@
 ## Overview
 The Models folder contains support classes used to move structured data through the application. These classes do not represent database tables in the same direct way as the domain classes. Instead, they represent requests, results, summaries, filter selections, validation results, and report output.
 
-## Why Models Are Useful - What I Learned
-Models are useful because they allow related values to travel together as one object. Instead of passing many separate values between methods, the application can pass a single model that clearly describes what information belongs together.
-
-Without models, the application would need to pass many separate values between methods. That can make method signatures harder to read and easier to misuse.
-
-Without a model, a report generation method might need to receive many separate parameters:
-`GenerateReport(lineId, shiftId, equipmentId, sopId, includeLine, includeShift, includeEquipment, includeSop, groupingType, outputType)`
-
-With a model, these values can be organized into a single object that clearly indicates they belong together:
-`GenerateReport(ReportRequest reportRequest)`
-
 ## Model Classes
 | Model | Purpose |
 |---|---|
@@ -96,10 +85,28 @@ With a model, these values can be organized into a single object that clearly in
 | `SOP` | The SOP name for this row (if included). |
 | `IncidentCount` | The count of incidents in this group. |
 | `IsFlagged` | Indicates whether this row is flagged based on the rule configuration. |
-| `Status` | The status of this row based on the rule configuration. |
+| `Status` | Returns `"Flagged"` when `IsFlagged` is true, otherwise returns `"Normal"`. |
 
 ### How It Is Used
 `ReportRow` objects are created during report generation to represent each grouped row of the report. They store the relevant information for that group, including the grouping value, included fields, incident count, and flagging status.
+
+## `ReportPresetNames.cs`
+### Purpose
+`ReportPresetNames.cs` stores constant names for report presets.
+
+### Properties
+| Preset | Purpose |
+|---|---|
+| `None` | Represents no preset selected. |
+| `Custom` | Represents a custom preset based on user selections. |
+| `IncidentsPerShiftByLine` | Represents a preset for incidents per shift grouped by line. |
+| `IncidentsPerMissingSopByLine` | Represents a preset for incidents with missing SOP grouped by line. |
+| `IncidentsPerEquipment` | Represents a preset for incidents per equipment. |
+| `IncidentsPerSopReference` | Represents a preset for incidents per SOP reference. |
+| `AvailablePresets` | A list of all available preset names. |
+
+### How It Is Used
+`ReportPresetNames` is used to provide constant values for report preset names throughout the application, keeping it consistent instead of repeating string literals. The `AvailablePresets` list can be used to populate preset selection options in the UI.
 
 ## `ReferenceDataSet.cs`
 ### Purpose
@@ -114,7 +121,7 @@ With a model, these values can be organized into a single object that clearly in
 | `Sops` | List of SOP reference data. |
 
 ### How It Is Used
-`ReferenceDataset` is created to group together all the reference data needed by the program. This allows the program to pass around one object containing all the reference data instead of separate lists for lines, shifts, equipment, and SOPs.
+`ReferenceDataSet` is created to group together all the reference data needed by the program. This allows the program to pass around one object containing all the reference data instead of separate lists for lines, shifts, equipment, and SOPs.
 
 ## `ValidationResult.cs`
 ### Purpose
@@ -131,7 +138,7 @@ With a model, these values can be organized into a single object that clearly in
 
 ## `ImportSummary.cs`
 ### Purpose
-`ImportSummary.cs` represents the summary of an import operation, including the number of successful and failed imports.
+`ImportSummary.cs` represents the summary of an import operation, including inserted and rejected row counts.
 
 ### Properties
 | Property | Purpose |
@@ -149,7 +156,7 @@ With a model, these values can be organized into a single object that clearly in
 
 ## `ExportSummary.cs`
 ### Purpose
-`ExportSummary.cs` represents the summary of an export operation, including the number of successful and failed exports.
+`ExportSummary.cs` represents the summary of an export operation, including whether it succeeded and the result message.
 
 ### Properties
 | Property | Purpose |

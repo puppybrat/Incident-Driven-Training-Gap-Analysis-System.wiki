@@ -25,8 +25,6 @@ This is a parameterless constructor that initializes a new instance of the `Repo
 - Creates a `ReferenceDataRepository`.
 - Stores those objects in private fields for later use.
 
-These dependencies are necessary for generating reports. The `ReportGenerator` relies on these components to handle data access and retrieval, allowing it to focus on the logic of report generation without needing to manage database connections or queries directly.
-
 #### Resources
 - Constructors (C# programming guide)<sup>[1](#note1)</sup>
 - Implementing the Repository and Unit of Work Patterns in an ASP.NET MVC Application (9 of 10)<sup>[2](#note2)</sup>
@@ -34,7 +32,7 @@ These dependencies are necessary for generating reports. The `ReportGenerator` r
 
 ### `ReportGenerator(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Accepts an existing `DatabaseManager` as a parameter.
@@ -59,7 +57,7 @@ The process stays high-level and orchestrates the various steps involved in gene
 - Calls `ApplyFilters()` to retrieve a list of incidents that match the filters specified in the `reportRequest`.
 - Calls `BuildRows()` to convert the list of incidents into a list of `ReportRow` objects based on the grouping and included fields specified in the `reportRequest`.
 - Creates a `RuleEvaluator` object and passes `_databaseManager` into it so the evaluator can access database-backed rule configuration.
-- Calls `LoadCurrentRuleConfig()` to load the current rule configuration from the database into the `RuleEvaluator`. This ensures that the latest rules are applied when generating the report.
+- Calls `LoadCurrentRuleConfig()` to load the current rule configuration from the database into a local `RuleConfig` object. This ensures that the latest rules are applied when generating the report.
 - Passes the report rows and rule configuration into `EvaluateThresholds()` and marks rows that meet threshold conditions. This allows the report to indicate which groups of incidents exceed certain thresholds defined in the rules.
 - Creates and returns a new `ReportResult` object, containing the list of evaluated report rows and selected report settings copied from the original request for use by the user interface layer.
 
@@ -82,7 +80,7 @@ This method separates report filtering from report row building, allowing for be
 
 ### `List<ReportRow> BuildRows(List<Incident> incidents, ReportRequest reportRequest)`
 #### Purpose
-This method is a helper method that takes a list of `Incident` objects and a `ReportRequest` as input and builds a list of `ReportRow` objects based on the grouping type and included fields specified in the `reportRequest`.
+This helper method takes a list of `Incident` objects and a `ReportRequest` as input and builds a list of `ReportRow` objects based on the grouping type and included fields specified in the `reportRequest`.
 
 It determines which row-building method to call based on the selected `PresetName`.
 
@@ -101,7 +99,7 @@ It determines which row-building method to call based on the selected `PresetNam
 
 ### `List<ReportRow> BuildLinesByMissingSop(List<Incident> incidents, ReportRequest reportRequest)`
 #### Purpose
-This method is a helper method that takes a list of `Incident` objects and a `ReportRequest` as input and builds a list of `ReportRow` objects based on the grouping type and included fields specified in the `reportRequest`.
+This helper method takes a list of `Incident` objects and a `ReportRequest` as input and builds a list of `ReportRow` objects based on the grouping type and included fields specified in the `reportRequest`.
 
 It is called from `BuildRows()` and is a special case for the missing SOP preset. It filters the incident list to only incidents where `SopId` has no value, then passes that filtered list to `BuildGroupedReport()` so the normal grouping logic can be reused.
 
@@ -118,7 +116,7 @@ It is called from `BuildRows()` and is a special case for the missing SOP preset
 
 ### `List<ReportRow> BuildGroupedReport(List<Incident> incidents, ReportRequest reportRequest)`
 #### Purpose
-This method is a helper method that takes a list of `Incident` objects and a `ReportRequest` as input and builds a list of `ReportRow` objects based on the grouping type and included fields specified in the `reportRequest`.
+This helper method takes a list of `Incident` objects and a `ReportRequest` as input and builds a list of `ReportRow` objects based on the grouping type and included fields specified in the `reportRequest`.
 
 It is called from `BuildRows()` and is the standard logic for building report rows for all presets except the missing SOP preset.
 
@@ -129,11 +127,11 @@ It is called from `BuildRows()` and is the standard logic for building report ro
 - Creates a dictionary for production lines. The key is the line ID and the value is the line name.
 - Creates a dictionary for SOP references. The key is the SOP ID and the value is the SOP name.
 - Creates a `List<ReportRow>` variable called `rows`.
-- Uses LINQ `Select()` operation to populate the list of incidents.
+- Uses LINQ `Select()` operation to convert each incident into a temporary object:
 	- Each incident is represented by the variable `i`.
 	- Looks up the shift name with `TryGetValue()` where the key is `i.ShiftId`. If the shift ID does not exist in the dictionary, it falls back to a generated label of `Shift {ShiftId}`.
 	- Looks up the equipment associated with the incident using `TryGetValue()` where the key is `i.EquipmentId`. If the equipment ID does not exist in the dictionary, it throws an `InvalidOperationException` because equipment information is required.
-	- Looks up the line name for the equipment's line id using `TryGetValue()` where the key is `equipment.LineId`. If the line ID does not exist in the dictionary, it throws an `InvalidOperationException` because line information is required.
+	- Looks up the line name for the equipment's line ID using `TryGetValue()` where the key is `equipment.LineId`. If the line ID does not exist in the dictionary, it throws an `InvalidOperationException` because line information is required.
 	- Stores the `equipment.Name` in a local variable named `equipmentName`.
 	- Sets the default `sopName` to "Missing SOP". If the incident has an associated SOP ID, it looks up the SOP name using `TryGetValue()` where the key is `i.SopId`. If the SOP ID does not exist in the dictionary, it falls back to the default "Missing SOP".
 	- Creates a `string` variable called `groupedLine` and checks if `reportRequest.IncludeLine` is true. If yes, it includes the line name in the report row; otherwise, it sets the value to an empty string.
@@ -180,7 +178,7 @@ It is called from `BuildRows()` and is the standard logic for building report ro
 
 ### `string BuildGroupValue(string line, string shift, string equipment, string sop, string groupingType)`
 #### Purpose
-This method is a helper method that receives the individual group values and the grouping type as `string`s for input and returns the display label as a `string`.
+This helper method receives the individual group values and the grouping type as `string` values for input and returns the display label as a `string`.
 
 It is called from `BuildGroupedReport()` and is responsible for building the display label for each report row based on the grouping type and included fields.
 
@@ -200,7 +198,7 @@ It is called from `BuildGroupedReport()` and is responsible for building the dis
 
 ### `string GetPrimaryGroupSortValue(ReportRow row, string groupingType)`
 #### Purpose
-This method is a helper method that receives a `ReportRow` and the grouping type as a `string` for input and returns the value to sort by as a `string` based on the grouping type.
+This helper method receives a `ReportRow` and the grouping type as a `string` for input and returns the value to sort by as a `string` based on the grouping type.
 
 It is called from `BuildGroupedReport()` and is responsible for determining the primary sort value for each report row based on the grouping type.
 

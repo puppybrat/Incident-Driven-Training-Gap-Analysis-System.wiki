@@ -11,7 +11,7 @@ This can have different functions. For example, a user may prefer to maintain th
 A report must be generated to enable report exporting, as the export will be based on the generated report.
 
 ## User Flow
-1. The user accesses the incident creation interface by clicking on `Help` in the menu navigation bar and selecting the `View Help / README` option.
+1. The user accesses the help interface by clicking on `Help` in the menu navigation bar and selecting the `View Help / README` option.
 2. A dialogue box appears, listing several options for different sections of the help documentation, such as `Creating an Incident` and `Generating Reports`.
 3. The user clicks on the section they want to view, and the content for that section is displayed in the dialogue box.
 4. The user can select `Open Project Repository` to open the GitHub repository for the project in their web browser to view the README file and other documentation, as well as to access the source code for the project.

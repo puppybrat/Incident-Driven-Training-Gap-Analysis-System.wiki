@@ -6,10 +6,7 @@ The Incident-Driven Training Gap Analysis System provides insight by generating 
 ## Reporting
 Individual incidents are not displayed. Instead, the report presents aggregated groups of incidents. This highlights concentration areas and trends, which are more actionable for training gap analysis than individual incident details.
 
-Reports use the following logic when ordering grouped incident data:
-1. Groups incidents by the selected "Grouping Type"
-2. Sorts groups in ascending alphanumeric order
-3. Sorts groups by incident count in descending order
+Reports group incidents by the selected grouping type, then order the grouped results by the selected group value and incident count.
 
 ## User Flow
 1. The user accesses the report generation interface by clicking on the `Generate Report` button.
@@ -19,7 +16,7 @@ Reports use the following logic when ordering grouped incident data:
 5. The `Clear` button resets all the selections back to their default state.
 ## User Interface
 ### User Selections
-- **Preset**: A dropdown that allows the user to select from pre-configured report settings.
+- **Preset**: A dropdown that applies pre-configured report settings such as grouping, included fields, filters, and output mode.
     - **Default Setting**: None
     - **Selections**
         - **None**: No preset is selected. All options are set to user configured rules with all fields visible and no filters applied.

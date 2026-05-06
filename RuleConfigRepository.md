@@ -27,12 +27,11 @@ This is a parameterless constructor that initializes a new instance of the `Rule
 
 ### `RuleConfigRepository(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Accepts an existing `DatabaseManager` as a parameter.
-- Assigns the provided `DatabaseManager` to the private field.
-- Stores this object in a private field for later use.
+- Assigns the provided `DatabaseManager` to the private field for later use.
 
 #### Resources
 - .NET dependency injection <sup>[4](#note4)</sup>
@@ -57,7 +56,7 @@ This method is used to save the current rule configuration to the database, allo
                     timeWindow = excluded.timeWindow,
                     flagEnabled = excluded.flagEnabled`
     - Creates a new `SqliteCommand` named `command` with `sql` and `connection`.
-    - Uses `command.Parameters.AddWithValue` to add each parameter with the corresponding value from the `Incident` object:
+    - Uses `command.Parameters.AddWithValue` to add each parameter with the corresponding value from the `RuleConfig` object:
 		- `@thresholdValue` with `ruleConfig.ThresholdValue`
 		- `@groupingType` with `ruleConfig.GroupingType`
 		- `@timeWindow` with `ruleConfig.TimeWindow`
@@ -90,10 +89,10 @@ This method is used to retrieve the current rule configuration from the database
 	- Executes the command using `command.ExecuteReader()` and assigns it to `reader`.
 	- Checks if `reader.Read()` returns `false`, indicating that no record was found. If so, it calls `GetDefaultRuleConfig()` and returns a new default `RuleConfig` object.
 	- Returns a new `RuleConfig` object with the following properties:
-		- `ThresholdValue` set to the value of the `thresholdValue` column from the reader, cast to `decimal`
-		- `GroupingType` set to the value of the `groupingType` column from the reader, cast to `string`
-		- `TimeWindow` set to the value of the `timeWindow` column from the reader, cast to `string`
-		- `FlagEnabled` set to the value of the `flagEnabled` column from the reader, cast to `int` and then converted to a `bool` where `1` is `true` and `0` is `false`
+		- `ThresholdValue` set to the value of the `thresholdValue` column from the reader
+		- `GroupingType` set to the value of the `groupingType` column from the reader
+		- `TimeWindow` set to the value of the `timeWindow` column from the reader
+		- `FlagEnabled` set to the value of the `flagEnabled` column from the reader and then converted to a `bool` where `1` is `true` and `0` is `false`
 		- `SelectedPresetBehavior` set to `string.Empty`
 - The `catch` block catches any exceptions and returns a new default `RuleConfig` object using `GetDefaultRuleConfig()` if an exception occurs.
 
@@ -118,7 +117,7 @@ Uses resources already covered in previous methods.
 
 ### `RuleConfig GetDefaultRuleConfig()`
 #### Purpose
-This method is used to create a new `RuleConfig` object with default values. It returns a `RuleConfig` object representing the default configuration.
+This helper method is used to create a new `RuleConfig` object with default values. It returns a `RuleConfig` object representing the default configuration.
 
 This method is used internally to provide a default configuration when no existing configuration is found in the database or when an error occurs while trying to load the configuration.
 

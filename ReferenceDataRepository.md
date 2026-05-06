@@ -25,7 +25,7 @@ This is a parameterless constructor that initializes a new instance of the `Refe
 
 ### `ReferenceDataRepository(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Accepts an existing `DatabaseManager` as a parameter.
@@ -74,7 +74,7 @@ This method is used to populate the reference data in the application, allowing 
 - Creates a new `SqliteCommand` named `command` with `sopSql` and `connection`.
 - Calls `ExecuteReader()` on `command` to execute the query and assigns the result to `reader`.
 - Begins a `while` loop that reads each record from `reader` and does the following for each record:
-	- Creates a new `SOP` object and adds it to `referenceDataSet.SOPs` with the following properties:
+	- Creates a new `SOP` object and adds it to `referenceDataSet.Sops` with the following properties:
 		- `SopId` is assigned the value of the `sopId` column from the current record.
 		- `Name` is assigned the value of the `name` column from the current record.
 		- `EquipmentId` is assigned the value of the `equipmentId` column from the current record.
@@ -139,7 +139,7 @@ Uses resources already covered in previous methods.
 
 ### `bool SeedReferenceDataIfNeeded()`
 #### Purpose
-This method checks if the reference data tables (Shift, Line, Equipment, SOP) are empty and, if so, seeds them with initial data. It returns a `bool` indicating whether or not the seeding was successful.
+This method checks whether the `Line` table contains records. If the `Line` table is empty, it seeds the reference data tables (Line, Shift, Equipment, SOP) with initial data. It returns a `bool` indicating whether or not the seeding was successful.
 
 This method is used to ensure that the application has all required reference data available for use, especially on the first run when the database is created. It helps to provide a baseline set of data for users to interact with and prevents issues that may arise from missing reference data.
 

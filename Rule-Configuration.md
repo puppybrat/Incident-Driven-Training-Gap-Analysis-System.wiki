@@ -6,7 +6,7 @@ The Incident-Driven Training Gap Analysis System aims to increase its usability 
 ## Rules
 Rules act as guidelines for report generation. Some settings are freely adjusted from the report generation interface, while others remain only in the rule configuration interface to distinguish between settings that are more foundational to the user's context and those that are more flexible for different reporting needs.
 
-Only one set of rules can be active at a time, however it can be edited at any time and changes are reflected in the incident creation and report generation features.
+Only one set of rules can be active at a time, however it can be edited at any time and changes are reflected in report generation features.
 
 Rules include the following settings:
 - **Threshold Value**: A numeric value that serves as a threshold for identifying significant trends in the data. For example, if the threshold value is set to 5, any group of incidents with a count of 5 or more will be highlighted in the report as a significant trend. This cannot be edited from the report generation interface.
@@ -15,7 +15,7 @@ Rules include the following settings:
  - **Flagging**: A toggle for whether to flag significant trends in the report based on the threshold value. This cannot be edited from the report generation interface.
 
 ## User Flow
-1. The user accesses the incident creation interface by clicking on `Configuration` in the menu navigation bar and selecting the `Configure Rules` option.
+1. The user accesses the rule configuration interface by clicking on `Configuration` in the menu navigation bar and selecting the `Configure Rules` option.
 2. The UI switches to the Rule Configuration panel and presents several options in the form of dropdowns, checkboxes, and numeric inputs.
 3. After the user makes their selections, they can click the `Save` button or the `Reset Defaults` button.
 4. The `Save` button saves the rule configuration with their selected parameters in the database.

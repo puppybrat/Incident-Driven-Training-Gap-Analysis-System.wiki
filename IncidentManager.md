@@ -13,14 +13,12 @@ It performs this function by doing the following:
 
 ### `IncidentManager()`
 #### Purpose
-This is a parameterless constructor that initializes a new instance of the `IncidentManager` class. It creates and stores references to the data persistence layer, which are used to access the database, retrieve incident data, and retrieve reference data.
+This is a parameterless constructor that initializes a new instance of the `IncidentManager` class. It creates and stores references to the data persistence layer, which are used to access the database, save incident data, and retrieve reference data.
 
 #### Logic
 - Creates an `IncidentRepository`.
 - Creates a `ReferenceDataRepository`.
 - Stores those objects in private fields for later use.
-
-These dependencies are necessary for managing incidents. The `IncidentManager` relies on these components to handle data access and retrieval, allowing it to focus on the logic of incident management without needing to manage database connections or queries directly.
 
 #### Resources
 - Constructors (C# programming guide)<sup>[1](#note1)</sup>
@@ -29,7 +27,7 @@ These dependencies are necessary for managing incidents. The `IncidentManager` r
 
 ### `IncidentManager(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Accepts an existing `DatabaseManager` as a parameter.
@@ -88,7 +86,7 @@ This method creates a new incident based on the provided `incidentData` and retu
 The process stays high-level and orchestrates the various steps involved in creating an incident, such as validating the input data and saving the incident to the database. This keeps the method organized and focused on the overall flow of incident creation.
 
 #### Logic
-- Creates a new `ValidationResult` object named `validationResult` and calls `ValidateIncident(incidentData)` to validate the provided `Incident`.
+- Calls `ValidateIncident(incidentData)` and stores the returned `ValidationResult` in a variable named `validationResult`.
 - Checks if the validation result is valid. If it is not valid, it returns the `validationResult` containing the validation errors.
 - Calls `SaveIncident()` to save the `incidentData` to the `IncidentRepository`.
 - Saves the result to a Boolean variable named `saved`.
@@ -114,9 +112,9 @@ This method validates the provided `Incident` object to ensure that it contains 
 #### Resources
 - DateTime.Now Property <sup>[6](#note6)</sup>
 
-### `bool saveIncident(Incident incident)`
+### `bool SaveIncident(Incident incident)`
 #### Purpose
-This method takes an `Incident` object as a parameter and returns the save attempt result as a Boolean value indicating whether the save operation was successful.
+This helper method takes an `Incident` object as a parameter and returns the save attempt result as a Boolean value indicating whether the save operation was successful.
 
 This method maintains the separation of concerns by centralizing the logic for saving an incident in one place. This allows the program to simply call this method to save an incident without needing to know how to manage database connections or queries directly.
 

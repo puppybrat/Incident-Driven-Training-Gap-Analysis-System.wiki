@@ -12,7 +12,7 @@ The CSV file must have specific columns that correspond to the incident fields i
  - **OccurredAt**: The date and time when the incident occurred.
  - **EquipmentId**: The ID of the equipment involved in the incident.
  - **ShiftId**: The ID of the shift during which the incident occurred.
- - **SopId**: The ID of the Standard Operating Procedure (SOP) related to the incident.
+ - **SopId**: The ID of the Standard Operating Procedure (SOP) related to the incident, or blank if no SOP is referenced.
 
 ## User Flow
 1. The user accesses the import interface by clicking on the `Import` button.

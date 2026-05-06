@@ -112,11 +112,13 @@ This class also includes logic to create a default rule configuration and to nor
 ### Properties
 | Property | Purpose |
 |---|---|
+| `GroupingOptions` | Static list of valid grouping options for validation purposes. |
+| `TimeWindowOptions` | Static list of valid time window options for validation purposes. |
 | `ThresholdValue` | Incident count threshold used for flagging. |
 | `GroupingType` | Determines the default grouping behavior. |
 | `TimeWindow` | Determines the default reporting date range behavior. |
 | `FlagEnabled` | Determines whether or not flagging is enabled. |
-| `SelectedPresetBehavior` | Empty property used to store the name of the selected preset behavior for display purposes. It does not affect any logic and is not stored in the database. |
+| `SelectedPresetBehavior` | Runtime property used to store the selected preset behavior name. It defaults to string.Empty, does not affect persisted rule configuration, and is not stored in the database. |
 
 ### Methods
 #### `RuleConfig CreateDefault()`
@@ -135,34 +137,32 @@ This method is used to provide a starting point for rule configurations, allowin
 
 #### `RuleConfig Normalize(RuleConfig? ruleConfig)`
 ##### Purpose
-This method takes a nullable `RuleConfig ruleConfig` as a parameter and normalizes its properties to ensure they are within acceptable ranges and formats. It returns a new `RuleConfig` object with normalized values.
+This helper method takes a nullable `RuleConfig ruleConfig` as a parameter and normalizes its properties to ensure they are within acceptable ranges and formats. It returns a new `RuleConfig` object with normalized values.
 
 This method is used to ensure that any rule configuration used in the application has valid and consistent values, preventing issues that may arise from invalid configurations.
 
 #### Logic
 - Checks if `ruleConfig` is null. If it is, it creates a new `RuleConfig` using `CreateDefault()` and assigns it to a `RuleConfig` object named `normalized`.
 - Checks if `normalized.ThresholdValue` is less than `0`. If it is, it sets `normalized.ThresholdValue` to `5`.
-- Checks if `normalized.GroupingType` is not equal to `Shift`, `Equipment`, or `SOP`. If it is not, it sets `normalized.GroupingType` to `Shift`.
+- Checks if `normalized.GroupingType` is not equal to `Shift`, `Line`, `Equipment`, or `SOP`. If it is not, it sets `normalized.GroupingType` to `Shift`.
 - Checks if `normalized.TimeWindow` is not equal to `7 days`, `30 days`, `90 days`, or `120 days`. If it is not, it sets `normalized.TimeWindow` to `7 days`.
 - Checks if `normalized.SelectedPresetBehavior` is `null`. If it is, it sets `normalized.SelectedPresetBehavior` to `string.Empty`.
 - Returns the `normalized` `RuleConfig` object with the normalized values.
 
 #### `bool IsValidGroupingType(string? groupingType)`
 ##### Purpose
-This method takes a nullable `string groupingType` as a parameter and checks if it is a valid grouping type. It returns `true` if the grouping type is valid and `false` if it is not.
+This helper method takes a nullable `string groupingType` as a parameter and checks if it is a valid grouping type. It returns `true` if the grouping type is valid and `false` if it is not.
 
 This method is used to validate that the grouping type specified in a rule configuration is one of the accepted values, ensuring that the application can properly interpret and apply the grouping type in its analysis.
 
 #### Logic
-- Calls `IsNullOrWhiteSpace()` on `groupingType` to check if it is not null, empty, or consists only of whitespace and if `groupingType` is not equal to `Shift`, `Equipment`, or `SOP`. If any of these conditions are true, it returns `false`.
-- Otherwise, it returns `true`, indicating that the grouping type is valid.
+- Returns `true` only when `groupingType` is not null, empty, or whitespace and exists in `GroupingOptions`, otherwise returns `false`.
 
 #### `bool IsValidTimeWindow(string? timeWindow)`
 ##### Purpose
-This method takes a nullable `string timeWindow` as a parameter and checks if it is a valid time window. It returns `true` if the time window is valid and `false` if it is not.
+This helper method takes a nullable `string timeWindow` as a parameter and checks if it is a valid time window. It returns `true` if the time window is valid and `false` if it is not.
 
 This method is used to validate that the time window specified in a rule configuration is one of the accepted values, ensuring that the application can properly interpret and apply the time window in its analysis.
 
 #### Logic
-- Calls `IsNullOrWhiteSpace()` on `timeWindow` to check if it is not null, empty, or consists only of whitespace and if `timeWindow` is not equal to `7 days`, `30 days`, `90 days`, or `120 days`. If any of these conditions are true, it returns `false`.
-- Otherwise, it returns `true`, indicating that the time window is valid.
+- Returns `true` only when `timeWindow` is not null, empty, or whitespace and exists in `TimeWindowOptions`, otherwise returns `false`.

@@ -15,13 +15,11 @@ It performs this function by doing the following:
 
 ### `ExportManager()`
 #### Purpose
-This is a parameterless constructor that initializes a new instance of the `ExportManager` class. It creates and stores references to the data persistence layer, which are used to access the database, retrieve incident data, and retrieve reference data.
+This is a parameterless constructor that initializes a new instance of the `ExportManager`and creates an `IncidentRepository`, which is used later to retrieve incident records for dataset export.
 
 #### Logic
 - Creates an `IncidentRepository`.
 - Stores the object in a private field for later use.
-
-This dependency is necessary for generating reports. The `ExportManager` relies on this component to handle data access and retrieval, allowing it to focus on the logic of export management without needing to manage database connections or queries directly.
 
 #### Resources
 - Constructors (C# programming guide)<sup>[1](#note1)</sup>
@@ -30,7 +28,7 @@ This dependency is necessary for generating reports. The `ExportManager` relies 
 
 ### `ExportManager(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
 - Creates an `IncidentRepository` using the provided `DatabaseManager`.
@@ -43,15 +41,15 @@ This allows for the test unit to have control over the database interactions, al
 
 ### `ExportSummary ExportDataset(string filePath, FilterSet filterSet)`
 #### Purpose
-This method accepts a `string filePath`, representing the destination CSV path for the export, and a `FilterSet filterset` containing the filters for incident export. It returns an `ExportSummary` indicating whether or not the export succeeded.
+This method accepts a `string filePath`, representing the destination CSV path for the export, and a `FilterSet filterSet` containing the filters for incident export. It returns an `ExportSummary` indicating whether or not the export succeeded.
 
 This method exports incident dataset records to a CSV file by formatting them as CSV content.
 
 #### Logic
 - Creates a new `ExportSummary` object named `summary`.
 - Begins a `try` block containing the following:
-	- Checks whether `filterset` is null. If true, assigns a default filter set.
-	- Calls `ValidateExportLocation(filePath)` to check if the export destination is invalid. If true, it write a message to `summary` indicating that the export location is invalid and returns the summary.
+	- Checks whether `filterSet` is null. If true, assigns a default filter set.
+	- Calls `ValidateExportLocation(filePath)` to check if the export destination is invalid. If true, it writes a message to `summary` indicating that the export location is invalid and returns the summary.
 	- Calls `_incidentRepository.GetIncidents(filterSet)` and stores the result in a list named `incidents`.
 	- Checks if `incidents.Count` equals 0. If true, it writes a message to `summary` indicating that there is no incident data available to export and returns the summary.
 	- Creates a new `StringBuilder` named `csvBuilder`.
@@ -87,14 +85,14 @@ This method exports a generated report to a CSV file by formatting it as CSV con
 - Creates a new `ExportSummary` named `summary`.
 - Begins a `try` block containing the following:
 	- Checks if `reportResult` is `null`. If true, it writes a message to `summary` indicating that there is no report available to export and returns the summary.
-	- Calls `ValidateExportLocation(filePath)` to check if the export destination is invalid. If true, it write a message to `summary` indicating that the export location is invalid and returns the summary.
+	- Calls `ValidateExportLocation(filePath)` to check if the export destination is invalid. If true, it writes a message to `summary` indicating that the export location is invalid and returns the summary.
 	- Checks if `reportResult.Rows` is `null` or if `reportResult.Rows.Count` equals 0. If true, it writes a message to `summary` indicating that there is no report data available to export and returns the summary.
-	- Calls `BuildReportHeaders(reportresult)` to build the CSV report column header row based on the enabled columns and assigns it to a list of `strings` named `headers`.
+	- Calls `BuildReportHeaders(reportResult)` to build the CSV report column header row based on the enabled columns and assigns it to a list of `string` values named `headers`.
 	- Checks if `headers.Count` equals 0. If true, it writes a message to `summary` that the report has no columns to export and returns the summary.
 	- Creates a new `StringBuilder` named `csvBuilder`.
 	- Calls `AppendLine()` to join the header names together with `,` separating them.
 	- Begins a `foreach` loop for each `row` in `reportResult.Rows` that does the following:
-		- Calls `BuildReportRowValues(reportResult, row)` to create a list of `strings` named `values`.
+		- Calls `BuildReportRowValues(reportResult, row)` to create a list of `string` values named `values`.
 		- Calls `AppendLine()` to join each value in `values` with a `,` to add the row to the CSV builder.
 	- Calls `WriteCsvFile(filePath, csvBuilder.ToString())` to write the CSV content to the selected file path after converting the CSV content into a string. If the operation fails, it writes a message to `summary` indicating that the file could not be written and returns the summary.
 	- Indicates a successful export with `summary.Success` as `true`.
@@ -107,7 +105,7 @@ Uses resources already covered in previous methods.
 
 ### `bool ValidateExportLocation(string filePath)`
 #### Purpose
-This method accepts a `string filePath`, representing the destination CSV path for the export. It returns a `bool` to indicate whether or not the operation succeeded.
+This helper method accepts a `string filePath`, representing the destination CSV path for the export. It returns a `bool` to indicate whether or not the operation succeeded.
 
 This method validates whether the selected export location is valid and whether or not it's a CSV file. This makes sure no additional operations are ran on a blank path or non-CSV file path.
 
@@ -128,7 +126,7 @@ This method validates whether the selected export location is valid and whether 
 
 ### `bool WriteCsvFile(string filePath, string csvData)`
 #### Purpose
-This method accepts a `string filePath`, representing the destination CSV path for the export, and a `string csvData` containing the full CSV text to be written. It returns a `bool` to indicate whether or not the operation succeeded.
+This helper method accepts a `string filePath`, representing the destination CSV path for the export, and a `string csvData` containing the full CSV text to be written. It returns a `bool` to indicate whether or not the operation succeeded.
 
 This method handles writing text data to a CSV file.
 
@@ -142,7 +140,7 @@ This method handles writing text data to a CSV file.
 
 ### `List<string> BuildReportHeaders(ReportResult reportResult)`
 #### Purpose
-This method accepts a `ReportResult reportResult`, representing the report data that indicates which fields were included in the generated report. It returns a `List<string>` containing a list of text values, representing the CSV column headers.
+This helper method accepts a `ReportResult reportResult`, representing the report data that indicates which fields were included in the generated report. It returns a `List<string>` containing a list of text values, representing the CSV column headers.
 
 This method builds the CSV header rows for an exported report by deciding which report columns should appear based on the fields stored in `ReportResult`. 
 
@@ -162,7 +160,7 @@ Uses resources already covered in previous methods.
 
 ### `List<string> BuildReportRowValues(ReportResult reportResult, ReportRow row)`
 #### Purpose
-This method accepts a `ReportResult reportresult`, representing the report data that indicates which fields were included in the generated report, and a `ReportRow row`, representing the specific report row being exported. It returns a `List<string>` containing a list of text values, representing the CSV column values.
+This helper method accepts a `ReportResult reportResult`, representing the report data that indicates which fields were included in the generated report, and a `ReportRow row`, representing the specific report row being exported. It returns a `List<string>` containing a list of text values, representing the CSV column values.
 
 #### Logic
 - Creates an empty `List<string>` named `values`.
@@ -180,7 +178,7 @@ Uses resources already covered in previous methods.
 
 ### `string EscapeCsv(string? value)`
 #### Purpose
-This method is a utility helper that accepts any `string? value` and makes it safe for CSV output, returning the final `string`.
+This helper method is a utility helper that accepts any `string? value` and makes it safe for CSV output, returning the final `string`.
 
 This method is necessary for CSV files because common characters such as line breaks and commas have meaning, so any imported values containing it can disrupt the CSV.
 

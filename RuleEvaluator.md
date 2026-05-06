@@ -20,8 +20,6 @@ This is a parameterless constructor that initializes a new instance of the `Rule
 - Creates a new `RuleConfigRepository`.
 - Stores it in a private field for later use.
 
-This dependency is necessary for the `RuleEvaluator` to perform its functions, as it needs to access rule configuration data to evaluate thresholds when generating reports.
-
 #### Resources
 - Constructors (C# programming guide)<sup>[1](#note1)</sup>
 - Implementing the Repository and Unit of Work Patterns in an ASP.NET MVC Application (9 of 10)<sup>[2](#note2)</sup>
@@ -29,11 +27,9 @@ This dependency is necessary for the `RuleEvaluator` to perform its functions, a
 
 ### `RuleEvaluator(DatabaseManager databaseManager)`
 #### Purpose
-This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing, as it allows for the injection of a test database manager that can simulate database interactions without needing a real database connection.
+This constructor accepts a `DatabaseManager` as a parameter, allowing for dependency injection. This is useful for testing because it allows the test unit to provide a controlled database manager, such as one connected to a test database.
 
 #### Logic
-- Accepts an existing `DatabaseManager` as a parameter.
-- Assigns the provided `DatabaseManager` to the private field.
 - Creates a `RuleConfigRepository` using the provided `DatabaseManager`.
 - Stores it in a private field for later use.
 
@@ -56,7 +52,7 @@ This method changes each report row. If flagging is enabled in the rule configur
 	- Checks if the following conditions are both true:
 		- `normalizedConfig.FlagEnabled` is true, indicating that flagging is enabled in the rule configuration.
 		- `row.IncidentCount` is greater than or equal to `normalizedConfig.ThresholdValue`, indicating that the incident count for the current row meets or exceeds the threshold defined in the rule configuration.
-	- If both conditions are true, it sets `row.IsFlagged` to true, indicating that this row should be flagged in the report.
+	- If both conditions are true, it sets `row.IsFlagged` to `true`, indicating that this row should be flagged in the report. If either condition is false, it sets `row.IsFlagged` to `false`, indicating that this row should not be flagged in the report.
 - Returns the `reportData` list, which now contains `ReportRow` items with the `IsFlagged` property set according to the evaluation against the rule configuration.
 
 #### Resources
@@ -100,12 +96,12 @@ This method takes a `RuleConfig` object as a parameter, validates it using the `
 This method makes sure rule settings are not saved until they pass validation.
 
 #### Logic
-- Creates a new `ValidationResult` object named `validationResult` and calls `ValidateRuleConfig(ruleConfig)` to validate the provided `RuleConfig`.
+- Calls `ValidateRuleConfig(ruleConfig)` and stores the returned `ValidationResult` in a variable named `validationResult`.
 - Checks if the validation result is valid. If it is not valid, it returns the `validationResult` containing the validation errors.
 - Calls `Normalize(ruleConfig)` to ensure that all fields in the `RuleConfig` have valid values, even if the input `ruleConfig` is missing some fields or has invalid values.
 - Calls `SaveRuleConfig()` to save the normalized `RuleConfig` to the `RuleConfigRepository`.
-- Saves the result to a Boolean variable named `saveSucceded`.
-- Checks if `saveSucceded` is false. If it is, it sets `IsValid` to `false`, adds an error message indicating that saving the rule configuration failed, and returns the `validationResult`.
+- Saves the result to a Boolean variable named `saveSucceeded`.
+- Checks if `saveSucceeded` is false. If it is, it sets `IsValid` to `false`, adds an error message indicating that saving the rule configuration failed, and returns the `validationResult`.
 - If the save operation succeeded, it returns the `validationResult` indicating that the operation was successful.
 
 #### Resources
@@ -113,13 +109,13 @@ Uses resources already covered in previous methods.
 
 ### `RuleConfig ResetRuleConfigToDefaults()`
 #### Purpose
-This method resets the rule configuration to its default values by calling the `ResetToDefaults()` method on the `RuleConfigRepository`. It returns the default `RuleConfig` object after resetting.
+This method resets the rule configuration to its default values by calling the `ResetRuleConfigToDefaults()` method on the `RuleConfigRepository`. It returns the default `RuleConfig` object after resetting.
 
 This method allows users to easily revert their rule configuration settings back to the default state and follow company established standards, without needing to manually change each setting back to its default value.
 
 #### Logic
 - Calls `ResetRuleConfigToDefaults()` on the `RuleConfigRepository` to reset the stored rule configuration to its default values and stores it in `defaultConfig`.
-- Returns the default `RuleConfig` object after resetting.
+- Returns the default `RuleConfig` object after calling `Normalize(defaultConfig)`.
 
 #### Resources
 Uses resources already covered in previous methods.
