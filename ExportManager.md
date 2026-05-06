@@ -4,8 +4,12 @@
 `ExportManager.cs` represents export-related logic in the application layer.
 
 It performs this function by doing the following:
-
-
+- Exports incident datasets to CSV files.
+- Exports generated reports to CSV files.
+- Validates export file paths before writing files.
+- Handles CSV file writing operations.
+- Builds report export headers and row values based on the report fields included in the generated report.
+- Contains utility methods for formatting CSV content, such as escaping special characters.
 
 ## Methods
 

@@ -4,7 +4,6 @@
 The Incident-Driven Training Gap Analysis System provides insight by generating reports based on user-provided data. The user can configure settings, select filters, and select grouping to customize the report output.
 
 ## Reporting
-
 Individual incidents are not displayed. Instead, the report presents aggregated groups of incidents. This highlights concentration areas and trends, which are more actionable for training gap analysis than individual incident details.
 
 Reports use the following logic when ordering grouped incident data:
@@ -99,7 +98,6 @@ Reports use the following logic when ordering grouped incident data:
               <li> <code>Tube Pack Off</code>
               <li> <code>Tube Pick and Place Robot</code>
               </ul>
-
             </details>
 - **SOP**: A dropdown that allows the user to filter incidents by SOP.<sup>[1](#note1)</sup>
     - **Default Setting**: All

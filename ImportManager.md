@@ -4,7 +4,12 @@
 `ImportManager.cs` represents import-related logic in the application layer.
 
 It performs this function by doing the following:
-
+- Processes CSV imports by validating the selected file, header row, and row data before saving.
+- Parses CSV file content into rows that can be checked and converted into incident records.
+- Converts valid CSV row data into `Incident` objects.
+- Passes collections of validated incident objects to the data persistence layer for saving to the database.
+- Maintains import result information, including messages and counts of inserted and rejected records.
+- Contains helper methods for validating file format, parsing CSV rows, processing individual row data, checking supported headers, and skipping blank rows.
 
 ## Methods
 
@@ -121,7 +126,7 @@ This method accepts a `string[] rowData` as a parameter, representing the indivi
 This method performs validation on the individual row data, checking for required fields, correct data formats, and valid reference data values.
 
 #### Logic
-- Clears the previous row error message with `_lastRowErrorMessage = string.Empty`.
+- Clears the previous row error message with `_lastRowError = string.Empty`.
 - Checks if `rowData` is null, or if `rowData.Length` is not equal to the expected number of columns. If true, it sets `_lastRowError` to indicate that the row does not have the expected number of columns and returns `null`.
 - Creates an array named `formats` for accepted date/time formats to validate against.
 - Calls `DateTime.TryParseExact` to validate the date field in `rowData` against the accepted formats. It uses the following:
@@ -172,25 +177,75 @@ This method performs validation on the individual row data, checking for require
 - Enumerable.Any Method<sup>[17](#note17)</sup>
 - Enumerable.FirstOrDefault Method<sup>[18](#note18)</sup>
 
-### `InsertValidatedRecords()`
+### `bool InsertValidatedRecords(List<Incident> incidentCollection)`
 #### Purpose
-#### Logic
-#### Resources
+This method accepts a `List<Incident> incidentCollection` as a parameter, representing a collection of validated `Incident` objects to be inserted into the database. It returns a `bool` indicating whether the insertion was successful.
 
-### `IsSupportedHeader()`
-#### Purpose
-#### Logic
-#### Resources
+This method centralizes the logic for inserting a collection of validated incidents into the database, allowing the `ImportCsv` method to simply call this method to perform the insertion without needing to manage database interactions directly.
 
-### `IsBlankRow()`
-#### Purpose
 #### Logic
-#### Resources
+- Begins a `try` block to attempt the insertion of the validated incidents. It checks if `incidentCollection` is null or equal to 0. If true, it returns `false`. It returns the list to the repository for insertion with `_incidentRepository.InsertIncidents(incidentCollection)`.
+- The `catch` block catches any exceptions that occur during the insertion process. If an exception occurs, it returns `false` to indicate that the insertion failed.
 
-### `ParseCsvLine()`
-#### Purpose
-#### Logic
 #### Resources
+Uses resources already covered in previous methods.
+
+### `bool IsSupportedHeader(string[] headerRow)`
+#### Purpose
+This method accepts a `string[] headerRow` as a parameter, representing the individual cell values of the header row. It returns a `bool` indicating whether the header is supported.
+
+This method checks if the provided header row matches the expected format for the CSV file. This ensures that the import process can correctly map the columns to the appropriate fields in the `Incident` object.
+
+#### Logic
+- Starts the `return` statement and checks if `headerRow.Length` is equal to `ColumnCount` and checks several conditions using `Equals` with `StringComparison.OrdinalIgnoreCase` to compare each expected header value to the corresponding value in `headerRow`:
+	- Checks if `headerRow[0]` equals "OccurredAt".
+	- Checks if `headerRow[1]` equals "EquipmentId".
+	- Checks if `headerRow[2]` equals "ShiftId".
+	- Checks if `headerRow[3]` equals "SopId".
+- If all conditions are true, it returns `true`. Otherwise, it returns `false`.
+
+#### Resources
+Uses resources already covered in previous methods.
+
+### `bool IsBlankRow(string[] rowData)`
+#### Purpose
+This method accepts a `string[] rowData` as a parameter, representing the individual cell values of a row in the CSV file. It returns a `bool` indicating whether the row is blank.
+
+This method checks if all values in the provided row data are null, empty, or contain only whitespace. This allows the import process to skip blank rows without attempting to process them as valid data.
+
+#### Logic
+- Starts the `return` statement and checks if all values in `rowData` are null, empty, or contain only whitespace using `All` and `IsNullOrWhiteSpace`. If all values meet this condition, it returns `true`. Otherwise, it returns `false`.
+
+#### Resources
+- Enumerable.All<TSource> Method<sup>[19](#note19)</sup>
+- Lambda expressions and anonymous functions<sup>[20](#note20)</sup>
+
+### `List<string> ParseCsvLine(string line)`
+#### Purpose
+This method accepts a `string line` as a parameter, representing a single line of text from the CSV file. It returns a `List<string>` containing the individual cell values parsed from the line.
+
+This method takes a single line of CSV text and parses it into individual cell values, accounting for potential complexities such as quoted values that may contain commas.
+
+#### Logic
+- Creates a `List<string>` named `values` to store the parsed cell values.
+- Initializes a `StringBuilder` named `currentValue` to build the current cell value as characters are processed.
+- Initializes a `bool` named `insideQuotes` to track whether the current position is within quoted text, with the default value of `false`.
+- Begins a `for` loop to iterate through each character in the `line` string that does the following:
+	- Gets the current character with `line[i]` and stores it in `char currentCharacter`.
+	- Begins an `if` statement to check if `currentCharacter` is a double quote (`"`) that does the following:
+		- If `insideQuotes` is `true` and the next character is also a double quote, it appends a single double quote to `currentValue` and increments `i` to skip the next character.
+		- Else, it toggles the value of `insideQuotes` to indicate entering or exiting quoted text.
+		- Uses `continue` to skip the rest of the loop and move to the next character.
+	- Begins an `if` statement to check if `currentCharacter` is a comma (`,`) and `insideQuotes` is `false` that does the following:
+		- Adds the current value to the `values` list using `Add()`, `Trim()`, and `ToString()` to clean up the value.
+		- Calls `currentValue.Clear()` to reset the `StringBuilder` for the next value.
+		- Uses `continue` to skip the rest of the loop and move to the next character.
+	- Calls `Append(currentCharacter)` on `currentValue` to add the current character to the value being built.
+- After the loop, it adds the final value to the `values` list using `Add()`, `Trim()`, and `ToString()` to clean up the value.
+- Returns the `values` list containing the parsed cell values from the line.
+
+#### Resources
+Uses resources already covered in previous methods.
 
 
 <a name="note1"><sup>`1`</sup></a>: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/constructors
@@ -228,3 +283,7 @@ This method performs validation on the individual row data, checking for require
 <a name="note17"><sup>`17`</sup></a>: https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.any
 <br>
 <a name="note18"><sup>`18`</sup></a>: https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.firstordefault
+<br>
+<a name="note19"><sup>`19`</sup></a>: https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.all
+<br>
+<a name="note20"><sup>`20`</sup></a>: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/lambda-expressions
