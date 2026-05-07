@@ -6,7 +6,9 @@
 These tests focus on the database setup foundation of the application. Since the rest of the data persistence layer depends on `DatabaseManager`, these tests help confirm that the database can be initialized safely and used consistently during the rest of the program.
 
 ## Test Setup and Cleanup
-Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path and initializes the database. The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path and initializes the database.
+
+The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
 
 This keeps the tests isolated so each test starts from a controlled database state.
 
