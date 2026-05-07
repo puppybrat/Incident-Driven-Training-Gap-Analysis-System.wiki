@@ -1,12 +1,16 @@
 # Test Unit - ImportManagerTests.cs
 
 ## Overview
-`ImportManagerTests.cs` verifies CSV import behavior for incident data. It checks file format validation, header validation, empty file handling, valid row importing, invalid row rejection, reference data validation, blank SOP handling, SOP/equipment relationship validation, and import summary results.
+`ImportManagerTests.cs` verifies CSV import behavior for incident data.
+
+These tests focus on file format validation, header validation, empty file handling, valid row importing, invalid row rejection, reference data validation, blank SOP handling, SOP/equipment relationship validation, and import summary results.
 
 ## Test Setup and Cleanup
-Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path and initializes the database. The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path, initializes the database, and seeds reference data through `ReferenceDataRepository`.
 
-This keeps the tests isolated so each test starts from a controlled database state.
+The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+
+This keeps each import test isolated and gives the import process a controlled set of reference data to validate against.
 
 ## Tests
 ### `ImportCsv_ReturnsError_WhenFileIsNotCsv()`
