@@ -26,8 +26,8 @@
 ## Data Persistence Layer
 
 - [DatabaseManager](DatabaseManager)
-- [IncidentRepository](IncidentRepository)
 - [ReferenceDataRepository](ReferenceDataRepository)
+- [IncidentRepository](IncidentRepository)
 - [RuleConfigRepository](RuleConfigRepository)
 
 ## Test Units
