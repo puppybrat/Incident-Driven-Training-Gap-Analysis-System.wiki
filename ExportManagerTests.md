@@ -1,12 +1,16 @@
 # Test Unit - ExportManagerTests.cs
 
 ## Overview
-`ExportManagerTests.cs` verifies CSV export behavior for both incident dataset export and report export. It checks invalid export paths, no-data export behavior, filtered dataset export, and report CSV output generation.
+`ExportManagerTests.cs` verifies CSV export behavior for both incident dataset export and report export.
+
+These tests focus on confirming that the export manager can reject invalid export paths, avoid exporting when no incident data is available, export filtered incident datasets, and export generated report rows to CSV format.
 
 ## Test Setup and Cleanup
-Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path and initializes the database. The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path, initializes the database, and seeds reference data through `ReferenceDataRepository`.
 
-This keeps the tests isolated so each test starts from a controlled database state.
+The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+
+This keeps the tests isolated so each test starts from a controlled database state with known reference data available.
 
 ## Tests
 ### `ExportDataset_ReturnsFailure_WhenPathIsInvalid()`
