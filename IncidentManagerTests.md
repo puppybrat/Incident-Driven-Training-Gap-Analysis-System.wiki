@@ -1,14 +1,16 @@
 # Test Unit - IncidentManagerTests.cs
 
 ## Overview
-`IncidentManagerTests.cs` verifies that the incident manager can validate incident data, create incident records, save valid incidents to the database, and retrieve reference data used by incident entry workflows.
+`IncidentManagerTests.cs` verifies incident management behavior in the application layer.
 
-These tests focus on the application-layer behavior for incident management. Since `IncidentManager` sits between the UI layer and the data persistence layer, these tests help confirm that incident validation, incident creation, and dependent reference-data lookup behave as expected.
+These tests focus on incident validation, incident creation, database-backed persistence, and reference data lookup behavior. Since `IncidentManager` sits between the UI layer and the data persistence layer, these tests help confirm that incident data is validated before saving and that dependent reference-data lookups return the expected records.
 
 ## Test Setup and Cleanup
-Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path and initializes the database. The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+Each test uses a test database path from `TestPathHelper`. The setup method creates a `DatabaseManager` using that test path, initializes the database, and seeds reference data through `ReferenceDataRepository`.
 
-This keeps the tests isolated so each test starts from a controlled database state.
+The cleanup method clears SQLite connection pools and deletes the test database file if it exists.
+
+This keeps the tests isolated so each test starts from a controlled database state with known reference data available.
 
 ## Tests
 ### `ValidateIncident_ReturnsFailure_WhenRequiredFieldsAreMissing()`
