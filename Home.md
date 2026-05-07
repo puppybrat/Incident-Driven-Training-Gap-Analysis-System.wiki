@@ -35,9 +35,7 @@ This makes the application layer easier to understand and work with, as the doma
 ### Why Models Are Useful
 Models allow related values to travel together as one object. Instead of passing many separate values between methods, the application can pass a single model that clearly describes what information belongs together.
 
-Without models, the application would need to pass many separate values between methods. That can make method signatures harder to read and easier to misuse.
-
-Without a model, a report generation method might need to receive many separate parameters:
+Without models, the application would need to pass many separate values between methods. That can make method signatures harder to read and easier to misuse, for example:
 `GenerateReport(lineId, shiftId, equipmentId, sopId, includeLine, includeShift, includeEquipment, includeSop, groupingType, outputType)`
 
 With a model, these values can be organized into a single object that clearly indicates they belong together:
